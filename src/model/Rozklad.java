@@ -3,6 +3,7 @@ package model;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Random;
 
 public abstract class Rozklad {
 
@@ -21,6 +22,33 @@ public abstract class Rozklad {
     protected abstract void ustawDomyslneParametry();
 
     public abstract boolean czyPoprawne();
+
+    public abstract String opisBleduParametrow();
+
+    public abstract double wartoscOczekiwana();
+
+    public abstract double wariancja();
+
+    public double odchylenieStandardowe() {
+        return Math.sqrt(wariancja());
+    }
+
+    public abstract double gestoscLubPrawdopodobienstwo(double x);
+
+    public abstract double[] generujProbke(int rozmiar, Random rng);
+
+    public boolean ustawParametr(String klucz, double wartosc) {
+        if (!parametry.containsKey(klucz) || !Double.isFinite(wartosc)) {
+            return false;
+        }
+        double poprzednia = parametry.get(klucz);
+        parametry.put(klucz, wartosc);
+        if (!czyPoprawne()) {
+            parametry.put(klucz, poprzednia);
+            return false;
+        }
+        return true;
+    }
 
     public String getKod() {
         return kod;
@@ -46,7 +74,13 @@ public abstract class Rozklad {
         for (Map.Entry<String, Double> e : parametry.entrySet()) {
             sb.append("  - ").append(e.getKey()).append(" = ").append(e.getValue()).append("\n");
         }
-        sb.append("Poprawnosc parametrow: ").append(czyPoprawne() ? "TAK" : "NIE");
+        if (czyPoprawne()) {
+            sb.append(String.format("Wartosc oczekiwana E[X]: %.4f%n", wartoscOczekiwana()));
+            sb.append(String.format("Wariancja Var(X): %.4f%n", wariancja()));
+            sb.append(String.format("Odchylenie standardowe SD(X): %.4f", odchylenieStandardowe()));
+        } else {
+            sb.append("Blad parametrow: ").append(opisBleduParametrow());
+        }
         return sb.toString();
     }
 }

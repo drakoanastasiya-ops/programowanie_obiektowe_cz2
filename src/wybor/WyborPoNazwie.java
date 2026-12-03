@@ -22,7 +22,7 @@ public class WyborPoNazwie implements WyborRozkladu {
         }
 
         System.out.println("\n--- Wybor po kodzie lub nazwie ---");
-        System.out.println("Dostepne kody: NORMALNY, JEDNOSTAJNY");
+        System.out.println("Dostepne kody: NORMALNY, JEDNOSTAJNY, WYKLADNICZY, POISSONA, DWUMIANOWE");
         System.out.print("Podaj kod lub fragment nazwy: ");
         String szukane = scanner.nextLine().trim().toLowerCase(Locale.ROOT);
 
